@@ -94,11 +94,23 @@ def cusum(
     k: float = 0.5,
     h: float = 5.0,
     warmup: int = 10,
+    clip: float | None = 3.0,
+    min_rel_sigma: float = 0.05,
+    rewarm: int = 5,
 ) -> list[CusumAlarm]:
-    """Two-sided Page CUSUM on standardised data; resets after each alarm.
+    """Two-sided Page CUSUM on standardised data.
 
-    ``k`` (slack) and ``h`` (threshold) are in units of sigma; the defaults give
-    an in-control ARL of roughly 465 samples and detect a 1-sigma shift in ~10.
+    ``k`` (slack) and ``h`` (threshold) are in units of sigma; with Gaussian
+    data the defaults give an in-control ARL of ~465 and detect a 1-sigma shift
+    in ~10 samples. Two robustness tweaks for speed-test data:
+
+    * increments are Huber-clipped at ``clip`` sigma, so a single catastrophic
+      test cannot alarm by itself (with clip=3, h=5 it takes >= 3 bad samples);
+    * sigma is floored at ``min_rel_sigma`` x target, because a line that
+      reports near-constant integer speeds would otherwise have sigma ~ 1 Mbit/s.
+
+    After an alarm the detector pauses for ``rewarm`` samples and re-anchors on
+    their median, so one sustained shift produces one alarm, not one per sample.
     """
     x = np.asarray(x, dtype=float)
     if len(x) == 0:
@@ -106,18 +118,25 @@ def cusum(
     ref = x[: max(warmup, 1)]
     target = float(np.median(ref)) if target is None else target
     sigma = sigma or robust_sigma(ref if len(ref) >= 3 else x)
+    sigma = max(sigma, min_rel_sigma * abs(target), 1e-9)
     alarms: list[CusumAlarm] = []
     hi = lo = 0.0
+    paused_until = -1
     for i, v in enumerate(x):
+        if i < paused_until:
+            continue
+        if i == paused_until:
+            target = float(np.median(x[i - rewarm + 1 : i + 1]))
+            continue
         zv = (v - target) / sigma
+        if clip is not None:
+            zv = float(np.clip(zv, -clip, clip))
         hi = max(0.0, hi + zv - k)
         lo = max(0.0, lo - zv - k)
-        if lo > h:
-            alarms.append(CusumAlarm(i, "down", lo))
+        if lo > h or hi > h:
+            alarms.append(CusumAlarm(i, "down" if lo > h else "up", max(lo, hi)))
             hi = lo = 0.0
-        elif hi > h:
-            alarms.append(CusumAlarm(i, "up", hi))
-            hi = lo = 0.0
+            paused_until = i + rewarm
     return alarms
 
 

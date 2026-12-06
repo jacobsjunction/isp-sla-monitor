@@ -72,7 +72,16 @@ def test_cusum_detects_downward_shift_quickly_and_not_before():
 
 def test_cusum_in_control_is_quiet():
     rng = np.random.default_rng(4)
-    assert cusum(rng.normal(0, 1, 200), target=0, sigma=1) == []
+    assert cusum(rng.normal(100, 1, 200), target=100, sigma=1, min_rel_sigma=0) == []
+
+
+def test_cusum_single_outliers_do_not_alarm_but_sustained_shift_alarms_once():
+    x = np.full(100, 300.0)
+    x[[20, 50, 80]] = 15.0
+    assert cusum(x, warmup=10) == []
+    y = np.concatenate([np.full(50, 300.0), np.full(50, 150.0)])
+    alarms = cusum(y, warmup=10)
+    assert len(alarms) == 1 and alarms[0].direction == "down" and 50 <= alarms[0].index <= 53
 
 
 def test_detect_level_shifts_is_robust_to_single_outliers():
