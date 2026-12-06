@@ -70,6 +70,17 @@ SLA: {{ (plan.target_pass_rate*100)|round|int }}% of tests ≥ {{ (plan.complian
   <li><b>Unusually slow tests.</b> {{ a.anomalies|length }} tests were both statistically anomalous (robust |z| &gt; 3.5) and ≥ 20% below their expected level.</li>
 </ul>
 
+{% if validation %}
+<h2>Detector validation against the generator's ground truth</h2>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>Planted degradation changepoint ({{ validation.changepoint_true }})</td><td>{{ 'found, %d day(s) off'|format(validation.changepoint_error_days) if validation.changepoint_found else 'missed' }}</td></tr>
+  <tr><td>Planted outages recovered (windows of ≥ 2 failed tests)</td><td>{{ validation.detected_outages }} / {{ validation.planted_outages }}</td></tr>
+  <tr><td>Outage windows with no planted outage</td><td>{{ validation.false_positive_windows }}</td></tr>
+  <tr><td>Isolated single-test failures (not treated as outages)</td><td>{{ validation.single_test_failures_ignored }}</td></tr>
+</table>
+{% endif %}
+
 <h2>Charts</h2>
 <p><img src="{{ images.timeline }}" alt="Download tests over time with changepoint segments and the SLA floor"></p>
 {% if images.congestion %}<p><img src="{{ images.congestion }}" alt="Median download by hour of day, weekday vs weekend"></p>{% endif %}

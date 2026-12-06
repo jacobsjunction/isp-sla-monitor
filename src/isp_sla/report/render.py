@@ -72,6 +72,19 @@ def build_report(settings: Settings, dataset: str, docs_dir: Path = DOCS) -> Pat
     ctx = RuleContext(settings, dataset, datetime.now(UTC))
     alerts = AlertEngine(default_rules(), sinks=[]).evaluate(analysis, ctx)
 
+    validation = None
+    truth_path = settings.dataset_dir(dataset) / "ground_truth.json"
+    if dataset == "synthetic" and truth_path.exists():
+        import json
+
+        from isp_sla.validation import score
+
+        validation = score(
+            analysis,
+            json.loads(truth_path.read_text()),
+            min_tests=settings.alerting.outage_min_tests,
+        )
+
     dl = analysis["sla"]["download_pass_rate"]
     env = Environment(
         loader=PackageLoader("isp_sla.report", "templates"),
@@ -86,6 +99,7 @@ def build_report(settings: Settings, dataset: str, docs_dir: Path = DOCS) -> Pat
         grade=_grade(dl["estimate"], plan.target_pass_rate),
         monthly=monthly.to_dict("records"),
         alerts=[x for x in alerts if x.rule != "cusum"],
+        validation=validation,
         n_cusum=sum(1 for x in alerts if x.rule == "cusum"),
         images={k: f"../img/{v.name}" for k, v in images.items()},
         generated=datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
