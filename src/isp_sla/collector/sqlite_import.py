@@ -30,7 +30,7 @@ def read_legacy(path: str | Path, timezone: str = "UTC", table: str = "results")
     try:
         raw = pd.read_sql_query(
             f"select timestamp, download, upload, ping from {table}",
-            con,  # noqa: S608
+            con,
         )
     finally:
         con.close()
