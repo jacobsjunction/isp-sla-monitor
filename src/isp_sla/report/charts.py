@@ -58,16 +58,16 @@ def _save(fig, path: Path) -> Path:
     return path
 
 
-def _ref_line(ax, y: float, label: str) -> None:
+def _ref_line(ax, y: float, label: str, below: bool = False, left: bool = False) -> None:
     ax.axhline(y, color=REF, lw=1.2, ls=(0, (4, 3)), zorder=1)
     ax.annotate(
         label,
-        (1, y),
+        (0 if left else 1, y),
         xycoords=("axes fraction", "data"),
-        xytext=(-4, 4),
+        xytext=(4 if left else -4, -4 if below else 4),
         textcoords="offset points",
-        ha="right",
-        va="bottom",
+        ha="left" if left else "right",
+        va="top" if below else "bottom",
         color=TEXT_2,
         fontsize=8.5,
     )
@@ -268,7 +268,7 @@ def congestion_profile(profile: pd.DataFrame, floor: float, title: str, path: Pa
             marker="o",
             ms=4,
         )
-    _ref_line(ax, floor, f"SLA floor {floor:.0f}")
+    _ref_line(ax, floor, f"SLA floor {floor:.0f} Mbit/s", below=True, left=True)
     ax.set_xticks(range(0, 24, 3), [f"{h:02d}:00" for h in range(0, 24, 3)])
     ax.set_xlim(0, 23)
     ax.set_ylim(0, None)

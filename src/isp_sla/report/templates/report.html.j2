@@ -65,7 +65,8 @@ SLA: {{ (plan.target_pass_rate*100)|round|int }}% of tests ≥ {{ (plan.complian
   {% for s in a.level_shifts %}
   <li><b>Level shift on {{ s.at[:10] }}.</b> The daily median moved from {{ s.before_median|round|int }} to {{ s.after_median|round|int }} Mbit/s ({{ '%+.0f'|format(s.change_pct) }}%).</li>
   {% endfor %}
-  {% if a.outages %}<li><b>Outages.</b> {{ a.outages|length }} window(s) of consecutive failed tests, totalling {{ a.outages|sum(attribute='duration_minutes')|round|int }} minutes.</li>{% endif %}
+  {% set real_out = a.outages|selectattr('n_down_tests', 'ge', 2)|list %}
+  {% if real_out %}<li><b>Outages.</b> {{ real_out|length }} window(s) of ≥ 2 consecutive failed tests, totalling {{ real_out|sum(attribute='duration_minutes')|round|int }} minutes ({{ a.outages|length - real_out|length }} isolated single-test failures not counted).</li>{% endif %}
   {% if a.congestion and a.congestion.hours_observed >= 12 %}<li><b>Congestion.</b> The slowest weekday hour is {{ '%02d'|format(a.congestion.worst_hour) }}:00, at {{ (a.congestion.worst_hour_vs_offpeak*100)|round|int }}% of the off-peak median.</li>{% endif %}
   <li><b>Unusually slow tests.</b> {{ a.anomalies|length }} tests were both statistically anomalous (robust |z| &gt; 3.5) and ≥ 20% below their expected level.</li>
 </ul>
