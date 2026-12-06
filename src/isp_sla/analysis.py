@@ -138,9 +138,10 @@ def run_analysis(settings: Settings, dataset: str) -> AnalysisResult:
     if len(profile):
         wk = profile[profile["day_type"] == "weekday"].sort_values("download_vs_offpeak")
         worst = wk.iloc[0] if len(wk) else profile.sort_values("download_vs_offpeak").iloc[0]
+        ratio = worst["download_vs_offpeak"]
         res.congestion = {
             "worst_hour": int(worst["hour_of_day"]),
-            "worst_hour_vs_offpeak": float(worst["download_vs_offpeak"]),
+            "worst_hour_vs_offpeak": None if pd.isna(ratio) else float(ratio),
             "hours_observed": int(profile["hour_of_day"].nunique()),
             "offpeak_p50": None if pd.isna(worst["offpeak_p50"]) else float(worst["offpeak_p50"]),
         }
