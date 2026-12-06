@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISP report card · real data</title>
+<style>
+  :root { --ink:#191919; --ink2:#666; --line:#e6e6e6; --bg:#fff; --soft:#f6f7f9;
+          --crit:#b42318; --warn:#9a6700; --ok:#1a7f37; --accent:#257de0; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+         background: var(--bg); margin: 0; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  .sub { color: var(--ink2); margin: 0 0 20px; }
+  .banner { padding: 10px 14px; border-radius: 8px; font-weight: 600; margin-bottom: 20px; }
+  .banner.synthetic { background: #fff4e5; border: 1px solid #f5c26b; color: #7a4b00; }
+  .banner.real { background: #eef6ff; border: 1px solid #b6d4fb; color: #0b4a8b; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .tile { background: var(--soft); border-radius: 10px; padding: 14px 16px; }
+  .tile .k { color: var(--ink2); font-size: 13px; }
+  .tile .v { font-size: 28px; font-weight: 700; line-height: 1.2; }
+  .tile .d { color: var(--ink2); font-size: 13px; }
+  .grade { font-size: 44px !important; }
+  .verdict { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px;
+             font-weight: 600; border: 1px solid currentColor; }
+  .breach, .critical { color: var(--crit); } .inconclusive, .warning { color: var(--warn); }
+  .compliant, .info { color: var(--ok); }
+  img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink2); font-weight: 600; } td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  ul.caveats li { margin-bottom: 6px; }
+  footer { margin-top: 40px; color: var(--ink2); font-size: 13px; }
+</style>
+</head>
+<body><main>
+
+<div class="banner real">Real measurements from the owner's line, imported read-only from a legacy speed-test log.</div>
+
+
+<h1>ISP report card</h1>
+<p class="sub">Example ISP · plan “Fibre 300” 300/300 Mbit/s ·
+SLA: 90% of tests ≥ 80% of advertised ·
+115 tests, 2024-09-02 → 2024-12-21</p>
+
+
+<div class="tiles">
+  <div class="tile"><div class="k">Grade (download)</div><div class="v grade">C</div>
+    <div class="d">A = meets the 90% target</div></div>
+  <div class="tile"><div class="k">Download pass rate</div><div class="v">77%</div>
+    <div class="d">95% CI 68–84% · <span class="verdict breach">breach</span></div></div>
+  <div class="tile"><div class="k">Upload pass rate</div><div class="v">37%</div>
+    <div class="d">95% CI 28–46% · <span class="verdict breach">breach</span></div></div>
+  <div class="tile"><div class="k">Median download</div><div class="v">303</div>
+    <div class="d">Mbit/s · worst 5% ≤ 46 Mbit/s</div></div>
+</div>
+
+<h2>What the data supports</h2>
+<ul>
+  <li><b>Download.</b> 77% of 115 tests over 110 days met the threshold (95% CI 68%-84%). Even the optimistic bound is below the 90% target: a breach.</li>
+  <li><b>Upload.</b> 37% of 115 tests over 110 days met the threshold (95% CI 28%-46%). Even the optimistic bound is below the 90% target: a breach.</li>
+  
+  <li><b>Level shift on 2024-11-29.</b> The daily median moved from 303 to 138 Mbit/s (-54%).</li>
+  
+  <li><b>Level shift on 2024-12-07.</b> The daily median moved from 138 to 303 Mbit/s (+119%).</li>
+  
+  
+  
+  
+  <li><b>Unusually slow tests.</b> 24 tests were both statistically anomalous (robust |z| &gt; 3.5) and ≥ 20% below their expected level.</li>
+</ul>
+
+
+
+<h2>Charts</h2>
+<p><img src="../img/real_tests_timeline.png" alt="Download tests over time with changepoint segments and the SLA floor"></p>
+
+<p><img src="../img/real_ecdf.png" alt="Empirical CDF of download and upload as a percentage of advertised speed"></p>
+<p><img src="../img/real_pass_rate_ci.png" alt="Pass rate point estimates with 95% confidence intervals against the target"></p>
+
+<h2>Monthly compliance</h2>
+<table>
+  <tr><th>Month</th><th class="n">Tests</th><th class="n">Down tests</th><th class="n">p5 ↓</th><th class="n">p50 ↓</th><th class="n">p50 ↑</th><th class="n">↓ pass</th><th class="n">↑ pass</th><th>Meets target</th></tr>
+  
+  <tr><td>2024-09</td><td class="n">33</td><td class="n">0</td>
+      <td class="n">46</td><td class="n">305</td><td class="n">194</td>
+      <td class="n">85%</td><td class="n">39%</td>
+      <td>✗ no</td></tr>
+  
+  <tr><td>2024-10</td><td class="n">31</td><td class="n">0</td>
+      <td class="n">116</td><td class="n">303</td><td class="n">148</td>
+      <td class="n">84%</td><td class="n">19%</td>
+      <td>✗ no</td></tr>
+  
+  <tr><td>2024-11</td><td class="n">30</td><td class="n">0</td>
+      <td class="n">41</td><td class="n">300</td><td class="n">260</td>
+      <td class="n">63%</td><td class="n">53%</td>
+      <td>✗ no</td></tr>
+  
+  <tr><td>2024-12</td><td class="n">21</td><td class="n">0</td>
+      <td class="n">73</td><td class="n">302</td><td class="n">165</td>
+      <td class="n">71%</td><td class="n">33%</td>
+      <td>✗ no</td></tr>
+  
+</table>
+
+<h2>Alerts raised</h2>
+
+<table>
+  <tr><th>Severity</th><th>Alert</th><th>Detail</th></tr>
+  <tr><td class="critical"><b>critical</b></td><td>Download median fell 54%</td><td>Changepoint at 2024-11-29: daily median 303 -&gt; 138 Mbit/s (below the 240 Mbit/s SLA floor).</td></tr><tr><td class="critical"><b>critical</b></td><td>SLA breach: download pass rate</td><td>77% of 115 tests over 110 days met the threshold (95% CI 68%-84%). Even the optimistic bound is below the 90% target: a breach.</td></tr><tr><td class="critical"><b>critical</b></td><td>SLA breach: upload pass rate</td><td>37% of 115 tests over 110 days met the threshold (95% CI 28%-46%). Even the optimistic bound is below the 90% target: a breach.</td></tr>
+</table>
+
+<p class="sub">Plus 5 CUSUM early-warning(s) (info level) omitted here.</p>
+
+<h2>Caveats</h2>
+<ul class="caveats"><li>Tests cover only 5 distinct hour(s) of the day, so no time-of-day congestion profile can be estimated; schedule tests across the day to measure peak-hour speed.</li><li>No failed tests are recorded, so outage frequency cannot be estimated from this data (the legacy collector only stored successful tests).</li><li>Only 115 tests: intervals are wide and short-lived degradations between tests are invisible.</li><li>Speed tests measure the whole path (test host, home network, ISP, test server); a low result is not proof the ISP alone is at fault. Wired test hosts give fairer evidence.</li>
+<li>Pass rates count failed tests as misses. Intervals are the wider of a Wilson score interval and a day-block bootstrap (tests on the same day are correlated).</li></ul>
+
+<footer>Generated 2026-12-06 16:06 UTC by isp-sla-monitor · dataset: <code>real</code> · methodology in the project README and docs/adr.</footer>
+</main></body></html>
