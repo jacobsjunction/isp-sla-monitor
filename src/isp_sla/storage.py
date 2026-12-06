@@ -49,6 +49,15 @@ class LoadResult:
     def as_dict(self) -> dict:
         return asdict(self)
 
+    def summary(self) -> dict:
+        """Compact form for logs: partition count + range instead of the full list."""
+        d = self.as_dict()
+        parts = d.pop("partitions_written")
+        d["partitions_written"] = len(parts)
+        if parts:
+            d["partition_range"] = [parts[0], parts[-1]]
+        return d
+
 
 def _rows_equal(a: pd.DataFrame, b: pd.DataFrame) -> np.ndarray:
     """Vectorised, null-aware equality of the value columns of two aligned frames."""
