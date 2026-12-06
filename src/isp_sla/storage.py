@@ -111,6 +111,13 @@ class ParquetLake:
         pq.write_table(table, tmp, compression="zstd")
         os.replace(tmp, path)
 
+    def clear(self) -> None:
+        """Remove every partition (used only for the fully reproducible synthetic set)."""
+        import shutil
+
+        if self.table_dir.exists():
+            shutil.rmtree(self.table_dir)
+
     # ------------------------------------------------------------------ load
     def upsert(self, batch: pd.DataFrame) -> LoadResult:
         result = LoadResult(rows_in=len(batch))

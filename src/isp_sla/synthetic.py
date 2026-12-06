@@ -33,8 +33,8 @@ SOURCE = "synthetic"
 @dataclass(frozen=True)
 class SyntheticSpec:
     start: datetime = datetime(2025, 1, 1, tzinfo=UTC)
-    days: int = 180
-    interval_minutes: int = 15
+    days: int = 365
+    interval_minutes: int = 10
     advertised_down_mbps: float = 300.0
     advertised_up_mbps: float = 300.0
     healthy_fraction: float = 0.96  # median delivered / advertised when healthy

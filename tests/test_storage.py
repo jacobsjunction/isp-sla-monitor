@@ -89,3 +89,10 @@ def test_failed_measurements_round_trip_nulls(tmp_path):
     assert lake.upsert(to_frame([m])).rows_unchanged == 1
     row = lake.read().iloc[0]
     assert row["status"] == "failed" and pd.isna(row["download_mbps"])
+
+
+def test_clear_removes_all_partitions(tmp_path, make_batch):
+    lake = ParquetLake(tmp_path)
+    lake.upsert(make_batch(n=3))
+    lake.clear()
+    assert lake.partitions() == [] and lake.read().empty

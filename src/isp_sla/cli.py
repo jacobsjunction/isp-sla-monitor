@@ -50,6 +50,7 @@ def cmd_synth(s: Settings, a: argparse.Namespace) -> int:
     )
     df, truth = generate(spec)
     lake = ParquetLake(s.lake_dir("synthetic"))
+    lake.clear()  # reproducible from the spec, so rebuild rather than accrete stale rows
     res = lake.upsert(df)
     truth_path = s.dataset_dir("synthetic") / "ground_truth.json"
     truth_path.write_text(
