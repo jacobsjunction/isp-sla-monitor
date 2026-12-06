@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff==0.17.6
+      - run: ruff check src tests
+      - run: ruff format --check src tests
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-lock.txt
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-lock.txt
+          pip install -e '.[dev]' --no-deps
+      - name: Unit tests
+        run: pytest -m "not integration"
+      - name: Integration tests (dbt + Dagster on a temporary synthetic lake)
+        run: pytest -m integration
+      - name: Validate Dagster definitions
+        env:
+          DAGSTER_HOME: ${{ runner.temp }}/dagster
+        run: |
+          mkdir -p "$DAGSTER_HOME"
+          dagster definitions validate -m isp_sla.orchestration.definitions
+      - name: Synthetic pipeline smoke run
+        run: |
+          isp-sla synth --days 60 --interval 30
+          isp-sla transform --dataset synthetic
+          isp-sla analyze --dataset synthetic
+          isp-sla alert --dataset synthetic
