@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_plan
+    description: Contracted plan and SLA thresholds (one row).
+  - name: fct_speed_hourly
+    description: Hourly p5/p50/p95 throughput, latency and pass rates (local time).
+    columns:
+      - name: measured_hour_local
+        data_tests: [unique, not_null]
+  - name: fct_speed_daily
+    description: Daily p5/p50/p95 throughput, latency and pass rates (local time).
+    columns:
+      - name: measured_date_local
+        data_tests: [unique, not_null]
+      - name: download_pass_rate
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 1}
+  - name: fct_sla_daily
+    description: Daily SLA verdict vs plan.
+    columns:
+      - name: measured_date_local
+        data_tests: [unique, not_null]
+  - name: mart_sla_monthly
+    description: Monthly SLA compliance summary.
+    columns:
+      - name: month
+        data_tests: [unique, not_null]
+  - name: mart_congestion_profile
+    description: Hour-of-day x weekday/weekend congestion profile relative to off-peak.
+    columns:
+      - name: hour_of_day
+        data_tests: [not_null]
+      - name: day_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["weekday", "weekend"]
+  - name: fct_outage_windows
+    description: Outage windows derived from consecutive failed / near-zero tests.
+    columns:
+      - name: outage_id
+        data_tests: [unique, not_null]
+      - name: duration_minutes
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 525600}
