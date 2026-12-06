@@ -85,3 +85,13 @@ def test_detect_level_shifts_is_robust_to_single_outliers():
     assert abs((shifts[0].at - idx[80]).days) <= 2
     assert shifts[0].change_pct == pytest.approx(-26.7, abs=4)
     assert sum(s.n for s in segs) == 120
+
+
+def test_immaterial_shifts_are_merged():
+    idx = pd.date_range("2025-01-01", periods=60, freq="D")
+    x = np.array([306.0] * 30 + [301.0] * 30)  # statistically clear, practically trivial
+    x += np.tile([0.0, 1.0, -1.0], 20)
+    _, shifts = detect_level_shifts(pd.Series(x, index=idx), min_segment=7, min_effect_pct=5)
+    assert shifts == []
+    _, shifts = detect_level_shifts(pd.Series(x, index=idx), min_segment=7, min_effect_pct=0)
+    assert len(shifts) == 1

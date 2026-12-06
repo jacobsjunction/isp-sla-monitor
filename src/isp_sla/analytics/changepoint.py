@@ -156,10 +156,35 @@ def _winsorize_local(x: np.ndarray, window: int, k: float) -> np.ndarray:
     return rm + np.clip(resid, -k * scale, k * scale)
 
 
+def _merge_immaterial(x: np.ndarray, cps: list[int], min_effect_pct: float) -> list[int]:
+    """Drop the weakest changepoint while any adjacent segments differ by < min_effect_pct.
+
+    With integer-valued, low-noise data PELT will (correctly) find statistically
+    real 1-2% shifts that nobody would call a degradation; this enforces
+    practical significance on top of statistical significance.
+    """
+    cps = list(cps)
+    while cps:
+        bounds = [0, *cps, len(x)]
+        meds = [np.median(x[a:b]) for a, b in itertools.pairwise(bounds)]
+        effects = [
+            abs(meds[i + 1] - meds[i]) / max(abs(meds[i]), 1e-9) * 100 for i in range(len(cps))
+        ]
+        i = int(np.argmin(effects))
+        if effects[i] >= min_effect_pct:
+            break
+        cps.pop(i)
+    return cps
+
+
 def detect_level_shifts(
-    series: pd.Series, min_segment: int = 7, penalty: float | None = None, winsorize_k: float = 3.0
+    series: pd.Series,
+    min_segment: int = 7,
+    penalty: float | None = None,
+    winsorize_k: float = 3.0,
+    min_effect_pct: float = 5.0,
 ) -> tuple[list[Segment], list[LevelShift]]:
-    """Segment a (time-indexed) series and describe each level shift."""
+    """Segment a (time-indexed) series and describe each material level shift."""
     s = series.dropna().sort_index()
     if s.empty:
         return [], []
@@ -169,6 +194,7 @@ def detect_level_shifts(
     # a slightly heavier penalty than BIC: daily speed data is autocorrelated
     penalty = 3.0 * np.log(len(x)) if penalty is None else penalty
     cps = pelt(xw, penalty=penalty, min_size=min_segment, sigma=sigma)
+    cps = _merge_immaterial(x, cps, min_effect_pct)
     bounds = [0, *cps, len(x)]
     segments = [
         Segment(s.index[a], s.index[b - 1], b - a, float(np.median(x[a:b])), float(np.mean(x[a:b])))

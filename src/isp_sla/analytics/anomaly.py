@@ -42,8 +42,14 @@ def seasonal_anomalies(
     trend_window: str = "7D",
     threshold: float = 3.5,
     min_season_obs: int = 5,
+    min_relative_change: float = 0.2,
 ) -> pd.DataFrame:
     """Return ``df`` (completed tests only) with trend/seasonal/residual/z/is_anomaly.
+
+    A test is anomalous only if it is both *statistically* unusual
+    (``|z| > threshold``) and *practically* different from expectation
+    (``|residual| >= min_relative_change x expected``) -- on a very stable line
+    the MAD is tiny and a 5% wobble would otherwise score |z| > 3.5.
 
     Seasonal adjustment is skipped automatically when the buckets are too thin
     (e.g. one test a day at noon), falling back to trend-only residuals.
@@ -68,6 +74,9 @@ def seasonal_anomalies(
         d["seasonal"] = 0.0
     d["residual"] = detrended - d["seasonal"]
     d["z"] = robust_zscore(d["residual"])
-    d["is_anomaly"] = d["z"].abs() > threshold
+    expected = (d["trend"] + d["seasonal"]).abs().clip(lower=1e-9)
+    d["is_anomaly"] = (d["z"].abs() > threshold) & (
+        d["residual"].abs() >= min_relative_change * expected
+    )
     d["direction"] = np.where(d["z"] < 0, "low", "high")
     return d

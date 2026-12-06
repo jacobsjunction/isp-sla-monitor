@@ -67,3 +67,12 @@ def test_tiny_inputs(n):
     )
     out = seasonal_anomalies(df)
     assert len(out) == n
+
+
+def test_small_wobble_on_stable_line_is_not_anomalous():
+    ts = pd.date_range("2025-01-01 12:00", periods=40, freq="D", tz="UTC")
+    v = np.tile([303.0, 304.0, 302.0, 303.0], 10)
+    v[20] = 285.0  # huge z (MAD ~ 0.7) but only a 6% dip
+    df = pd.DataFrame({"measured_at": ts, "hour_of_day": 12, "download_mbps": v})
+    out = seasonal_anomalies(df)
+    assert abs(out.loc[20, "z"]) > 3.5 and not out.loc[20, "is_anomaly"]
