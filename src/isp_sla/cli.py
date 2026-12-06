@@ -76,6 +76,24 @@ def cmd_transform(s: Settings, a: argparse.Namespace) -> int:
     return 0 if run_dbt(s, a.dataset, a.dbt_command) else 1
 
 
+def cmd_analyze(s: Settings, a: argparse.Namespace) -> int:
+    from isp_sla.analysis import run_analysis, write_analysis
+
+    res = run_analysis(s, a.dataset)
+    path = write_analysis(s, a.dataset, res)
+    _print(
+        {
+            "written": str(path),
+            "statements": res.statements,
+            "level_shifts": res.level_shifts,
+            "outages": len(res.outages),
+            "anomalies": len(res.anomalies),
+            "caveats": res.caveats,
+        }
+    )
+    return 0
+
+
 def cmd_status(s: Settings, a: argparse.Namespace) -> int:
     _print({d: ParquetLake(s.lake_dir(d)).stats() for d in DATASETS})
     return 0
@@ -105,6 +123,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--dataset", choices=DATASETS, default="real")
     sp.add_argument("--dbt-command", default="build", choices=["build", "run", "test"])
     sp.set_defaults(func=cmd_transform)
+
+    sp = sub.add_parser("analyze", help="changepoints, anomalies and SLA statistics")
+    sp.add_argument("--dataset", choices=DATASETS, default="real")
+    sp.set_defaults(func=cmd_analyze)
 
     sp = sub.add_parser("status", help="row counts and time span per dataset")
     sp.set_defaults(func=cmd_status)
