@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Data never leaves the machine
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.jsonl
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+target/
+logs/
+
+# Dagster
+.dagster_home/
+tmp*/
+
+# Secrets / local config
+.env
+.env.*
+secrets/
+config/*.local.yaml

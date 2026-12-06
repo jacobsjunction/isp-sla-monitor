@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isp-sla-monitor"
+version = "0.1.0"
+description = "Hold your ISP to its advertised speeds: speed-test collection, Parquet/DuckDB storage, dbt marts, changepoint detection, SLA statistics, alerting and a report card."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Jacob Williams" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: System :: Networking :: Monitoring",
+]
+# Direct dependencies are pinned exactly; the full transitive lock lives in
+# requirements-lock.txt (generated with `make lock`).
+dependencies = [
+    "duckdb==2.0.1",
+    "pyarrow==26.0.1",
+    "pandas==3.1.2",
+    "numpy==2.5.5",
+    "matplotlib==3.11.2",
+    "jinja2==3.1.6",
+    "pyyaml==6.0.4",
+    "speedtest-cli==2.1.3",
+    "dbt-core==1.12.8",
+    "dbt-duckdb==1.11.1",
+    "dagster==1.13.32",
+    "dagster-dbt==0.29.32",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+    "pre-commit==4.7.0",
+]
+
+[project.scripts]
+isp-sla = "isp_sla.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+isp_sla = ["report/templates/*.j2"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "NPY", "PD", "RUF"]
+ignore = ["PD901", "RUF001", "RUF002", "RUF003"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["integration: runs dbt / dagster end to end against a temporary lake"]
