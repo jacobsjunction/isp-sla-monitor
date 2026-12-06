@@ -114,6 +114,13 @@ def cmd_alert(s: Settings, a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_report(s: Settings, a: argparse.Namespace) -> int:
+    from isp_sla.report.render import build_report
+
+    print(build_report(s, a.dataset))
+    return 0
+
+
 def cmd_status(s: Settings, a: argparse.Namespace) -> int:
     _print({d: ParquetLake(s.lake_dir(d)).stats() for d in DATASETS})
     return 0
@@ -158,6 +165,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sp.add_argument("--resend", action="store_true", help="ignore de-duplication state")
     sp.set_defaults(func=cmd_alert)
+
+    sp = sub.add_parser("report", help="render the HTML report card + PNG charts into docs/")
+    sp.add_argument("--dataset", choices=DATASETS, default="real")
+    sp.set_defaults(func=cmd_report)
 
     sp = sub.add_parser("status", help="row counts and time span per dataset")
     sp.set_defaults(func=cmd_status)
