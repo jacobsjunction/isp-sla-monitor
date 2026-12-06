@@ -15,8 +15,14 @@ def settings(tmp_path) -> Settings:
 
 @pytest.fixture
 def make_batch():
-    def _make(n=5, start=datetime(2025, 1, 1, 23, 0, tzinfo=UTC), step_min=30, down=250.0,
-              source="test", ingested_at=None):
+    def _make(
+        n=5,
+        start=datetime(2025, 1, 1, 23, 0, tzinfo=UTC),
+        step_min=30,
+        down=250.0,
+        source="test",
+        ingested_at=None,
+    ):
         ms = [
             Measurement(
                 measured_at=start + timedelta(minutes=step_min * i),

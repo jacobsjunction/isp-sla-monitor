@@ -37,8 +37,14 @@ def test_ookla_json_mapping_converts_bytes_and_drops_pii():
 
 def test_speedtest_cli_mapping_converts_bits():
     m = from_result_dict(
-        {"download": 2.5e8, "upload": 5e7, "ping": 7.1, "timestamp": "2025-02-01T10:00:00.1Z",
-         "client": {"ip": "198.51.100.1", "isp": "x"}, "server": {"id": "99"}}
+        {
+            "download": 2.5e8,
+            "upload": 5e7,
+            "ping": 7.1,
+            "timestamp": "2025-02-01T10:00:00.1Z",
+            "client": {"ip": "198.51.100.1", "isp": "x"},
+            "server": {"id": "99"},
+        }
     )
     assert (m.download_mbps, m.upload_mbps, m.ping_ms) == (250.0, 50.0, 7.1)
     assert m.measured_at.tzinfo is not None

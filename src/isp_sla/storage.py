@@ -81,7 +81,9 @@ class ParquetLake:
         if not self.table_dir.exists():
             return []
         return sorted(
-            p.name.split("=", 1)[1] for p in self.table_dir.iterdir() if p.name.startswith(PARTITION_COL)
+            p.name.split("=", 1)[1]
+            for p in self.table_dir.iterdir()
+            if p.name.startswith(PARTITION_COL)
         )
 
     # ------------------------------------------------------------------ io

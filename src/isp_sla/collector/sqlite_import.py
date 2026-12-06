@@ -29,15 +29,17 @@ def read_legacy(path: str | Path, timezone: str = "UTC", table: str = "results")
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
         raw = pd.read_sql_query(
-            f"select timestamp, download, upload, ping from {table}", con  # noqa: S608
+            f"select timestamp, download, upload, ping from {table}",
+            con,  # noqa: S608
         )
     finally:
         con.close()
     return normalise(raw, timezone=timezone)
 
 
-def normalise(raw: pd.DataFrame, timezone: str = "UTC",
-              ingested_at: datetime | None = None) -> pd.DataFrame:
+def normalise(
+    raw: pd.DataFrame, timezone: str = "UTC", ingested_at: datetime | None = None
+) -> pd.DataFrame:
     """Turn legacy rows into canonical measurements.
 
     * naive timestamps are localised to ``timezone`` then converted to UTC;

@@ -82,8 +82,9 @@ def test_failed_measurements_round_trip_nulls(tmp_path):
     lake = ParquetLake(tmp_path)
     from isp_sla.schema import to_frame
 
-    m = Measurement(measured_at=datetime(2025, 1, 1, tzinfo=UTC), source="x", status="failed",
-                    error="timeout")
+    m = Measurement(
+        measured_at=datetime(2025, 1, 1, tzinfo=UTC), source="x", status="failed", error="timeout"
+    )
     lake.upsert(to_frame([m]))
     assert lake.upsert(to_frame([m])).rows_unchanged == 1
     row = lake.read().iloc[0]

@@ -77,7 +77,9 @@ class Measurement:
         return make_measurement_id(self.source, self.measured_at)
 
 
-def to_frame(measurements: Iterable[Measurement], ingested_at: datetime | None = None) -> pd.DataFrame:
+def to_frame(
+    measurements: Iterable[Measurement], ingested_at: datetime | None = None
+) -> pd.DataFrame:
     ingested_at = ingested_at or datetime.now(UTC)
     rows = []
     for m in measurements:
