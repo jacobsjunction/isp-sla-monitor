@@ -31,4 +31,5 @@ analytics:
 alerting:
   degradation_min_drop_pct: 15   # changepoint must drop the median by at least this much
   outage_min_minutes: 30
+  outage_min_tests: 2            # a single failed test is not enough to call an outage
   webhook_url_env: "ISP_SLA_WEBHOOK_URL"   # read from the environment; never commit a URL

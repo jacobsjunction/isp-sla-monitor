@@ -63,6 +63,7 @@ class AnalyticsConfig:
 class AlertingConfig:
     degradation_min_drop_pct: float = 15.0
     outage_min_minutes: int = 30
+    outage_min_tests: int = 2  # one failed test is weak evidence; require corroboration
     webhook_url_env: str = "ISP_SLA_WEBHOOK_URL"
 
 

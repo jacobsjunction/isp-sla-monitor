@@ -94,6 +94,26 @@ def cmd_analyze(s: Settings, a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_alert(s: Settings, a: argparse.Namespace) -> int:
+    from datetime import timedelta
+
+    from isp_sla.alerting import AlertEngine, JsonlFileSink, StdoutSink, WebhookSink, default_rules
+    from isp_sla.alerting.engine import RuleContext
+    from isp_sla.analysis import load_analysis
+
+    sinks = [StdoutSink(), JsonlFileSink(s.alerts_dir(a.dataset) / "alerts.jsonl")]
+    if hook := WebhookSink.from_env(s.alerting.webhook_url_env):
+        sinks.append(hook)
+    engine = AlertEngine(default_rules(), sinks, s.alerts_dir(a.dataset) / "state.json")
+    ctx = RuleContext(
+        s, a.dataset, datetime.now(UTC),
+        lookback=timedelta(days=a.lookback_days) if a.lookback_days else None,
+    )  # fmt: skip
+    new = engine.run(load_analysis(s, a.dataset), ctx, resend=a.resend)
+    print(f"{len(new)} new alert(s); webhook {'enabled' if len(sinks) == 3 else 'not configured'}")
+    return 0
+
+
 def cmd_status(s: Settings, a: argparse.Namespace) -> int:
     _print({d: ParquetLake(s.lake_dir(d)).stats() for d in DATASETS})
     return 0
@@ -127,6 +147,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("analyze", help="changepoints, anomalies and SLA statistics")
     sp.add_argument("--dataset", choices=DATASETS, default="real")
     sp.set_defaults(func=cmd_analyze)
+
+    sp = sub.add_parser("alert", help="evaluate alert rules over the latest analysis")
+    sp.add_argument("--dataset", choices=DATASETS, default="real")
+    sp.add_argument(
+        "--lookback-days",
+        type=int,
+        default=0,
+        help="only alert on events this recent (0 = whole history)",
+    )
+    sp.add_argument("--resend", action="store_true", help="ignore de-duplication state")
+    sp.set_defaults(func=cmd_alert)
 
     sp = sub.add_parser("status", help="row counts and time span per dataset")
     sp.set_defaults(func=cmd_status)
