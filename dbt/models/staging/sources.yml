@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: lake
+    description: Date-partitioned Parquet lake written by isp_sla.storage.ParquetLake.
+    tables:
+      - name: measurements
+        meta:
+          external_location: "read_parquet('{{ env_var('ISP_SLA_LAKE_GLOB', '../data/real/lake/measurements/*/*.parquet') }}', hive_partitioning = true)"
+        columns:
+          - name: measurement_id
+          - name: measured_at
+          - name: status

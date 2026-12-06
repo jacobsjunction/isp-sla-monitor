@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_measurements
+    description: Typed, de-duplicated, timezone-localised measurements with SLA flags.
+    columns:
+      - name: measurement_id
+        data_tests: [unique, not_null]
+      - name: measured_at
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["ok", "failed"]
+      - name: download_mbps
+        data_tests:
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 100000
+      - name: upload_mbps
+        data_tests:
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 100000
+      - name: hour_of_day
+        data_tests:
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 23

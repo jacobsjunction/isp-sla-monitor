@@ -1,0 +1,9 @@
+isp_sla:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('ISP_SLA_DUCKDB_PATH', '../data/real/warehouse.duckdb') }}"
+      threads: 2
+      settings:
+        TimeZone: UTC

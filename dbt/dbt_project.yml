@@ -1,0 +1,29 @@
+name: isp_sla
+version: "0.1.0"
+config-version: 2
+profile: isp_sla
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "logs"]
+
+# Overridden at run time from config/settings.yaml (see isp_sla.transform).
+vars:
+  advertised_down_mbps: 300
+  advertised_up_mbps: 300
+  compliance_fraction: 0.8
+  target_pass_rate: 0.9
+  outage_mbps: 1.0
+  outage_max_gap_minutes: 90
+  timezone: "UTC"
+
+models:
+  isp_sla:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts
