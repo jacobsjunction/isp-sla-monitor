@@ -1,0 +1,34 @@
+# isp-sla-monitor configuration.
+#
+# Keep this file free of anything that identifies you: no ISP account numbers,
+# no addresses, no server IDs. Put private overrides in config/settings.local.yaml
+# (gitignored) and point ISP_SLA_CONFIG at it.
+
+isp_name: "Example ISP"          # shown in the report; deliberately generic
+
+plan:
+  name: "Fibre 300"
+  download_mbps: 300             # advertised download
+  upload_mbps: 300               # advertised upload
+  compliance_fraction: 0.80      # a test "passes" if it reaches 80% of advertised
+  target_pass_rate: 0.90         # the promise we hold the ISP to: 90% of tests pass
+
+# Naive timestamps (e.g. from the legacy sqlite DB) are interpreted in this zone.
+timezone: "UTC"
+
+data_dir: "data"                 # lake + warehouse root (gitignored)
+
+outage:
+  failed_download_mbps: 1.0      # a completed test below this is treated as "down"
+  max_gap_minutes: 90            # consecutive down tests closer than this merge into one window
+
+analytics:
+  bootstrap_resamples: 2000
+  confidence: 0.95
+  changepoint_min_segment_days: 7
+  anomaly_z_threshold: 3.5
+
+alerting:
+  degradation_min_drop_pct: 15   # changepoint must drop the median by at least this much
+  outage_min_minutes: 30
+  webhook_url_env: "ISP_SLA_WEBHOOK_URL"   # read from the environment; never commit a URL

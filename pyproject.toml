@@ -7,12 +7,11 @@ name = "isp-sla-monitor"
 version = "0.1.0"
 description = "Hold your ISP to its advertised speeds: speed-test collection, Parquet/DuckDB storage, dbt marts, changepoint detection, SLA statistics, alerting and a report card."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "Jacob Williams" }]
 requires-python = ">=3.11"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Topic :: System :: Networking :: Monitoring",
 ]
 # Direct dependencies are pinned exactly; the full transitive lock lives in
